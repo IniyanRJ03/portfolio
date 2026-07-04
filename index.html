@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iniyan Manimaran — Build Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0c0d0f;
+    --bg-raised: #131519;
+    --line: #23262b;
+    --text: #e7e5df;
+    --text-dim: #8b8f96;
+    --amber: #e3a545;
+    --teal: #5fa8a0;
+    --red: #d9695f;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--amber); color:#0c0d0f; }
+
+  .wrap{ max-width:920px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(12,13,15,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{ display:flex; align-items:center; justify-content:space-between; height:56px; }
+  .brand{ font-family:var(--mono); font-weight:700; font-size:14px; color:var(--text); letter-spacing:0.02em; }
+  .brand span{ color:var(--amber); }
+  .navlinks{ display:flex; gap:24px; font-family:var(--mono); font-size:12px; color:var(--text-dim); }
+  .navlinks a{ color:var(--text-dim); text-decoration:none; transition:color .15s; }
+  .navlinks a:hover{ color:var(--amber); }
+
+  /* ---------- HERO ---------- */
+  header.hero{ padding:88px 0 56px; border-bottom:1px solid var(--line); }
+  .prompt-line{ font-family:var(--mono); font-size:13px; color:var(--teal); margin-bottom:18px; }
+  .prompt-line .caret{ display:inline-block; width:8px; height:15px; background:var(--amber); margin-left:2px; vertical-align:middle; animation:blink 1s steps(1) infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+  h1{
+    font-family:var(--mono);
+    font-weight:800;
+    font-size:clamp(32px,5vw,52px);
+    line-height:1.08;
+    letter-spacing:-0.01em;
+    max-width:780px;
+  }
+  h1 .accent{ color:var(--amber); }
+  .lede{
+    margin-top:20px;
+    max-width:600px;
+    font-size:17px;
+    color:var(--text-dim);
+  }
+  .lede strong{ color:var(--text); font-weight:600; }
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap:10px;
+    margin-top:28px;
+  }
+  .tag{
+    font-family:var(--mono); font-size:11.5px;
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    padding:6px 10px;
+    border-radius:3px;
+    background:var(--bg-raised);
+  }
+  .hero-links{ margin-top:32px; display:flex; gap:14px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--mono); font-size:13px; font-weight:500;
+    padding:11px 18px; border-radius:4px;
+    text-decoration:none;
+    border:1px solid var(--line);
+    transition:all .15s;
+  }
+  .btn-primary{ background:var(--amber); color:#141414; border-color:var(--amber); }
+  .btn-primary:hover{ background:#f0b563; }
+  .btn-ghost{ color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--teal); color:var(--teal); }
+
+  /* ---------- SECTION LABELS ---------- */
+  section{ padding:64px 0; border-bottom:1px solid var(--line); }
+  .section-label{
+    font-family:var(--mono); font-size:12px; color:var(--amber);
+    text-transform:uppercase; letter-spacing:0.12em;
+    margin-bottom:8px;
+  }
+  .section-title{ font-family:var(--mono); font-size:24px; font-weight:700; margin-bottom:32px; }
+
+  /* ---------- BUILD LOG (signature element) ---------- */
+  .log{ border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--bg-raised); }
+  .log-head{
+    display:flex; align-items:center; gap:8px;
+    padding:10px 14px; border-bottom:1px solid var(--line);
+    font-family:var(--mono); font-size:11.5px; color:var(--text-dim);
+  }
+  .dot{ width:9px; height:9px; border-radius:50%; }
+  .dot.r{ background:var(--red); } .dot.a{ background:var(--amber); } .dot.t{ background:var(--teal); }
+
+  .entry{
+    display:grid;
+    grid-template-columns:100px 1fr;
+    gap:20px;
+    padding:22px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .entry:last-child{ border-bottom:none; }
+  .entry-hash{ font-family:var(--mono); font-size:12px; color:var(--text-dim); padding-top:2px; }
+  .entry-hash .status{ display:block; margin-top:6px; font-size:10.5px; color:var(--teal); }
+  .entry-title{ font-family:var(--mono); font-weight:700; font-size:15.5px; margin-bottom:6px; color:var(--text); }
+  .entry-desc{ font-size:14.5px; color:var(--text-dim); max-width:580px; }
+  .entry-stack{ margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .chip{ font-family:var(--mono); font-size:10.5px; color:var(--amber); border:1px solid #3a2f1c; background:#1a1610; padding:3px 8px; border-radius:3px; }
+  .entry-link{ display:inline-block; margin-top:12px; font-family:var(--mono); font-size:12px; color:var(--teal); text-decoration:none; border-bottom:1px solid transparent; }
+  .entry-link:hover{ border-color:var(--teal); }
+
+  @media(max-width:600px){
+    .entry{ grid-template-columns:1fr; gap:8px; }
+    .entry-hash{ display:flex; align-items:center; gap:10px; }
+    .entry-hash .status{ margin-top:0; }
+  }
+
+  /* ---------- STACK ---------- */
+  .stackgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .stackcell{ background:var(--bg-raised); padding:16px; }
+  .stackcell .k{ font-family:var(--mono); font-size:10.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px; }
+  .stackcell .v{ font-size:14px; color:var(--text); }
+
+  /* ---------- WHY ---------- */
+  .why{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .why-card{ background:var(--bg-raised); border:1px solid var(--line); border-radius:6px; padding:22px; }
+  .why-card .num{ font-family:var(--mono); color:var(--amber); font-size:12px; margin-bottom:10px; }
+  .why-card p{ font-size:14.5px; color:var(--text-dim); }
+  .why-card strong{ color:var(--text); }
+  @media(max-width:600px){ .why{ grid-template-columns:1fr; } }
+
+  /* ---------- CONTACT ---------- */
+  footer{ padding:64px 0 80px; }
+  .contact-line{ font-family:var(--mono); font-size:14px; color:var(--text-dim); margin-bottom:6px; }
+  .contact-line a{ color:var(--amber); text-decoration:none; }
+  .contact-line a:hover{ text-decoration:underline; }
+  @media(prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  /* ---------- reveal-on-scroll ---------- */
+  .reveal{ opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ---------- entry / card motion ---------- */
+  .entry{ transition:background .2s ease, border-color .2s ease; }
+  .entry:hover{ background:#171a1f; }
+  .entry:hover .entry-title{ color:var(--amber); transition:color .2s ease; }
+  .entry-title{ transition:color .2s ease; }
+
+  .tag{ transition:transform .15s ease, border-color .15s ease, color .15s ease; }
+  .tag:hover{ transform:translateY(-2px); border-color:var(--amber); color:var(--amber); }
+
+  .chip{ transition:transform .15s ease; }
+  .entry:hover .chip{ transform:translateY(-1px); }
+
+  .stackcell{ transition:background .2s ease; }
+  .stackcell:hover{ background:#181b20; }
+  .stackcell:hover .v{ color:var(--amber); transition:color .2s ease; }
+  .stackcell .v{ transition:color .2s ease; }
+
+  .why-card{ transition:transform .2s ease, border-color .2s ease; }
+  .why-card:hover{ transform:translateY(-4px); border-color:var(--teal); }
+
+  .dot{ animation:pulse 2.4s ease-in-out infinite; }
+  .dot.a{ animation-delay:.3s; } .dot.t{ animation-delay:.6s; }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+
+  .status{ position:relative; }
+  .status::before{
+    content:''; display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:var(--teal); margin-right:5px; vertical-align:middle;
+    animation:statusPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes statusPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(95,168,160,.5);} 50%{ box-shadow:0 0 0 4px rgba(95,168,160,0);} }
+
+  /* typing hero */
+  #typedTitle::after{
+    content:''; display:inline-block; width:3px; height:0.9em; background:var(--amber);
+    margin-left:4px; vertical-align:-2px; animation:blink 1s steps(1) infinite;
+  }
+
+  .foot-note{ margin-top:28px; font-family:var(--mono); font-size:11px; color:#4d5158; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">iniyan<span>.</span>dev</div>
+    <div class="navlinks">
+      <a href="#log">build-log</a>
+      <a href="#stack">stack</a>
+      <a href="#why">why-me</a>
+      <a href="#contact">contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="prompt-line">iniyan@dev ~ $ whoami<span class="caret"></span></div>
+    <h1 id="typedTitle"></h1>
+    <p class="lede">
+      Software Engineering graduate (University of Plymouth) with 2+ years shipping production apps in
+      <strong>TypeScript, React and Next.js</strong>. I've founded and run a business on top of software
+      I built myself — from architecture to deploy.
+    </p>
+    <div class="hero-meta">
+      <span class="tag">TypeScript</span>
+      <span class="tag">Next.js / React</span>
+      <span class="tag">Node.js</span>
+      <span class="tag">Firebase</span>
+      <span class="tag">Remote-ready</span>
+    </div>
+    <div class="hero-links">
+      <a class="btn btn-primary" href="mailto:rejiiniyan081@gmail.com">Email me</a>
+      <a class="btn btn-ghost" href="https://github.com/IniyanRJ03" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn btn-ghost" href="https://lordresort.vercel.app" target="_blank" rel="noopener">Live project ↗</a>
+    </div>
+  </div>
+</header>
+
+<section id="log">
+  <div class="wrap">
+    <div class="section-label">02 — shipped</div>
+    <div class="section-title">git log --oneline --shipped</div>
+
+    <div class="log">
+      <div class="log-head">
+        <span class="dot r"></span><span class="dot a"></span><span class="dot t"></span>
+        <span>build-log.sh</span>
+      </div>
+
+      <div class="entry reveal">
+        <div class="entry-hash">a3f21c9<span class="status">● live</span></div>
+        <div>
+          <div class="entry-title">Lord Resort</div>
+          <div class="entry-desc">Resort booking site built solo in Next.js and TypeScript, deployed to production on Vercel. Closest match to the stack this role runs on.</div>
+          <div class="entry-stack">
+            <span class="chip">Next.js</span><span class="chip">TypeScript</span><span class="chip">Vercel</span>
+          </div>
+          <a class="entry-link" href="https://lordresort.vercel.app" target="_blank" rel="noopener">lordresort.vercel.app →</a>
+        </div>
+      </div>
+
+      <div class="entry reveal">
+        <div class="entry-hash">7d8e14b<span class="status">● live</span></div>
+        <div>
+          <div class="entry-title">CueZone — management platform</div>
+          <div class="entry-desc">Founded an indoor gaming business (billiards, PS5, chess) and built its entire internal management system from zero: auth, role-based access, booking and billing logic. Still the sole engineer on it.</div>
+          <div class="entry-stack">
+            <span class="chip">React</span><span class="chip">Firebase</span><span class="chip">RBAC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="entry reveal">
+        <div class="entry-hash">f402e77<span class="status">● shipped</span></div>
+        <div>
+          <div class="entry-title">E-Com-MD</div>
+          <div class="entry-desc">Cross-platform e-commerce app built end-to-end in Flutter — product catalog, cart, and checkout flow.</div>
+          <div class="entry-stack">
+            <span class="chip">Flutter</span><span class="chip">Dart</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="entry reveal">
+        <div class="entry-hash">1b90ee3<span class="status">● live</span></div>
+        <div>
+          <div class="entry-title">CueZone — marketing site</div>
+          <div class="entry-desc">Public-facing site for CueZone, separate from the internal management platform — built with SEO and structured data from the ground up.</div>
+          <div class="entry-stack">
+            <span class="chip">HTML/CSS/JS</span><span class="chip">SEO</span>
+          </div>
+          <a class="entry-link" href="https://cuezoneweb-html.vercel.app" target="_blank" rel="noopener">cuezoneweb-html.vercel.app →</a>
+        </div>
+      </div>
+
+      <div class="entry reveal">
+        <div class="entry-hash">9c204f1<span class="status">● live</span></div>
+        <div>
+          <div class="entry-title">Corset & Cravat Coffee House</div>
+          <div class="entry-desc">Client site for a coffee house, built end-to-end as a single self-contained deployment — copy, design, and animation handled solo.</div>
+          <div class="entry-stack">
+            <span class="chip">React</span><span class="chip">Responsive UI</span>
+          </div>
+          <a class="entry-link" href="https://corset-and-cravat.vercel.app/#hero" target="_blank" rel="noopener">corset-and-cravat.vercel.app →</a>
+        </div>
+      </div>
+
+      <div class="entry reveal">
+        <div class="entry-hash">6e7b813<span class="status">● live</span></div>
+        <div>
+          <div class="entry-title">Huntsman Optics</div>
+          <div class="entry-desc">Product catalog site for an optics retailer, including structured product detail pages (e.g. HikMicro Lynx thermal scopes).</div>
+          <div class="entry-stack">
+            <span class="chip">React</span><span class="chip">Product catalog</span>
+          </div>
+          <a class="entry-link" href="https://huntsmanoptics.vercel.app/hikmicro/products/lynx/lynx-3-0-le10" target="_blank" rel="noopener">huntsmanoptics.vercel.app →</a>
+        </div>
+      </div>
+
+      <div class="entry reveal">
+        <div class="entry-hash">2f81a56<span class="status">● demo</span></div>
+        <div>
+          <div class="entry-title">Ember — restaurant demo</div>
+          <div class="entry-desc">Restaurant landing page demo built to show reservation/contact flow patterns for hospitality clients.</div>
+          <div class="entry-stack">
+            <span class="chip">React</span><span class="chip">UI/UX</span>
+          </div>
+          <a class="entry-link" href="https://ember-restaurant-demo-five.vercel.app/#contact" target="_blank" rel="noopener">ember-restaurant-demo-five.vercel.app →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="wrap">
+    <div class="section-label">03 — toolbelt</div>
+    <div class="section-title">what I build with</div>
+    <div class="stackgrid reveal">
+      <div class="stackcell"><div class="k">Language</div><div class="v">TypeScript, JavaScript</div></div>
+      <div class="stackcell"><div class="k">Frontend</div><div class="v">React, Next.js</div></div>
+      <div class="stackcell"><div class="k">Backend</div><div class="v">Node.js, Express</div></div>
+      <div class="stackcell"><div class="k">Data</div><div class="v">Firebase, MongoDB, MySQL</div></div>
+      <div class="stackcell"><div class="k">Mobile</div><div class="v">Flutter</div></div>
+      <div class="stackcell"><div class="k">AI tooling</div><div class="v">Anthropic API, MCP</div></div>
+      <div class="stackcell"><div class="k">Workflow</div><div class="v">Git, code review, Agile</div></div>
+      <div class="stackcell"><div class="k">Testing</div><div class="v">Postman, Playwright</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="section-label">04 — fit</div>
+    <div class="section-title">how I work</div>
+    <div class="why">
+      <div class="why-card reveal">
+        <div class="num">01</div>
+        <p><strong>I've been the whole team.</strong> Running CueZone solo means I've had no one else to hand architecture, bugs, or deploys to — I own the full lifecycle by default.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="num">02</div>
+        <p><strong>I'm obsessed with product, not just code.</strong> 0b prod house, CueZone, and my film work all started from wanting to make something exist, then building it myself.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="num">03</div>
+        <p><strong>TypeScript is in my shipped work, not just my notes.</strong> Lord Resort is a live, deployed Next.js + TypeScript product, not a tutorial project.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="num">04</div>
+        <p><strong>I learn by shipping.</strong> Every project above was scoped, built, and deployed with no team to fall back on.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="section-label">05 — reach me</div>
+    <div class="section-title">let's talk</div>
+    <div class="contact-line">Email — <a href="mailto:rejiiniyan081@gmail.com">rejiiniyan081@gmail.com</a></div>
+    <div class="contact-line">Phone — +94 76 978 4969</div>
+    <div class="contact-line">GitHub — <a href="https://github.com/IniyanRJ03" target="_blank" rel="noopener">github.com/IniyanRJ03</a></div>
+    <div class="contact-line">Based in Colombo, Sri Lanka — open to remote</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // --- hero typing effect ---
+  var target = document.getElementById('typedTitle');
+  var plain = "Full-stack dev who ships solo products, not just tickets.";
+  var accentStart = plain.indexOf("solo products");
+  var accentEnd = accentStart + "solo products".length;
+
+  function renderTyped(upTo){
+    var pre = plain.slice(0, Math.min(upTo, accentStart));
+    var mid = upTo > accentStart ? plain.slice(accentStart, Math.min(upTo, accentEnd)) : "";
+    var post = upTo > accentEnd ? plain.slice(accentEnd, upTo) : "";
+    target.innerHTML = pre + (mid ? '<span class="accent">' + mid + '</span>' : "") + post;
+  }
+
+  if(reduceMotion){
+    renderTyped(plain.length);
+  } else {
+    var i = 0;
+    (function type(){
+      i++;
+      renderTyped(i);
+      if(i < plain.length){
+        setTimeout(type, 18);
+      }
+    })();
+  }
+
+  // --- scroll reveal ---
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window && !reduceMotion){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>
