@@ -1,0 +1,13 @@
+import type { MetadataRoute } from "next";
+import { projects } from "@/data/projects";
+import { site } from "@/data/site";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: site.url, changeFrequency: "monthly", priority: 1 },
+    { url: `${site.url}/services`, changeFrequency: "monthly", priority: 0.9 },
+    ...projects
+      .filter((p) => p.study)
+      .map((p) => ({ url: `${site.url}/work/${p.slug}`, changeFrequency: "yearly" as const, priority: 0.7 })),
+  ];
+}
